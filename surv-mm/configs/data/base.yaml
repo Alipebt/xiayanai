@@ -1,0 +1,13 @@
+id_col: patient_id
+strat_col: strat_group
+label:
+  time_col: time
+  event_col: event
+  time_unit: days
+splits:
+  seed: 42
+  method: stratified
+  ratios: {train: 0.7, val: 0.1, test: 0.2}
+features:
+  paths: {}
+  impute: zero

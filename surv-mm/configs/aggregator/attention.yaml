@@ -1,0 +1,5 @@
+type: attention
+config:
+  # projection_dim 会自动计算为 hidden_dim // 2，通常不需要显式指定
+  # projection_dim: 64
+

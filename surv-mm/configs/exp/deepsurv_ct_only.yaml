@@ -1,0 +1,25 @@
+defaults:
+  - /data: cohort_local
+  - /model: deepsurv
+  - _self_
+seed: 42
+modalities: [ct]
+loss:
+  type: cox
+fusion:
+  type: late_concat
+  impute: zero
+trainer:
+  max_epochs: 300
+  accelerator: auto
+  devices: 1
+  deterministic: true
+optimizer:
+  name: adam
+  lr: 5e-4
+metrics: [cindex, ibs]
+model:
+  hidden_dims: [256, 128]
+  dropout: 0.2
+batch_size: 32
+num_workers: 4

@@ -1,0 +1,79 @@
+defaults:
+  - /data: cohort_local
+  - /model: deepsurv
+  - /aggregator: attention
+  - /fusion: late_concat
+  - _self_
+
+seed: 42
+modalities: [wsi]  # 只使用WSI ROI特征进行分类
+
+data:
+  require_complete_modalities: false  # 允许模态缺失
+
+# 使用ROI特征配置
+features:
+  paths:
+    wsi: data/features/wsi/roi_wsi_feats.parquet  # ROI聚合特征路径
+  bags:
+    wsi:
+      meta: data/features/wsi/roi_wsi_bags_meta.parquet  # ROI bag元数据
+      dir: data/features/wsi/roi_wsi_bags  # ROI bag特征目录
+      use_mil: true
+
+aggregator:
+  type: attention
+  config:
+    hidden_dim: 256
+    projection_dim: 128
+    temperature: 1.0
+    topk_ratio: 1.0
+
+fusion:
+  type: late_concat
+  hidden_dim: 256
+
+model:
+  model_name: deepsurv
+  hidden_dims: [256, 128]
+  dropout: 0.1
+
+loss:
+  type: cox
+
+trainer:
+  max_epochs: 100
+  accelerator: auto
+  devices: 1
+  deterministic: true
+
+optimizer:
+  name: adamw
+  lr: 0.0001
+  weight_decay: 0.01
+  scheduler:
+    enabled: true
+    type: cosine_annealing
+    interval: step
+    frequency: 1
+    T_max: 13800
+    eta_min: 1e-7
+
+metrics: [cindex, ibs]
+logging:
+  output_dir: outputs
+  save_config: true
+
+batch_size: 16
+num_workers: 4
+
+cv:
+  folds: 5
+
+early_stopping:
+  enabled: true
+  monitor: val_cindex
+  mode: max
+  patience: 20
+  min_delta: 0.0
+  verbose: true

@@ -1,0 +1,14 @@
+
+type: cross_modal_hg
+hidden_dim: 256
+topk_ct: 16
+topk_wsi: 64
+k_nearest: 8
+similarity: cosine
+dropout: 0.1
+
+loss_weights:
+  tv: 0.1
+  contrast: 0
+  align: 0
+

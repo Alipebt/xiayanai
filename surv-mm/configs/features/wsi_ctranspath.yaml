@@ -1,0 +1,26 @@
+name: wsi_ctranspath
+
+input:
+  tiles_dir: ../../data/xiayanaiWSI/croped_level1/JPEGImages   # 和现在一样
+  metadata_csv: ../../data/xiayanaiWSI/croped_level1/slide_index_mapping.csv
+  slide_id_col: slide_name
+  tile_pattern: "{slide_name}/{tile_name}.jpg"
+  tile_coord_csv: ../../data/xiayanaiWSI/croped_level1/patch_coordinates_mapping.csv
+  patient_map_excel: ${oc.env:PATH_ID_EXCEL, '../../xiayanai_surival/pathID.xlsx'}
+
+output:
+  bag_dir: data/features/wsi_bags_ctranspath
+  bag_meta: data/features/wsi_bags_ctranspath_meta.parquet
+
+model:
+  backbone: ctranspath      # 使用 CTransPath backbone
+  checkpoint: checkpoints/ctranspath/ctranspath.pth  # CTransPath 预训练权重路径
+  device: cuda:2             # 使用 GPU 加速，可选: cuda:0, cuda:1, cuda, cpu, 或 null (自动检测)
+  batch_size: 256
+  num_workers: 8
+  tile_size: 224             # CTransPath 使用的 tile 大小
+
+sampling:
+  max_patches: null  # 限制每个患者的 patch 数量，null 表示不限制。例如设置为 100 表示每个患者最多提取 100 个 patch
+  strategy: random   # 采样策略: random (随机采样) 或 first (截取前N个)
+  seed: 42           # 随机种子，用于可复现的随机采样

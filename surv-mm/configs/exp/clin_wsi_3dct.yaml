@@ -1,0 +1,74 @@
+defaults:
+  - /data: cohort_local_3dct
+  - /model: deepsurv          # FIX: 改用 deepsurv，deepsurv 在小样本上比 discrete 更稳定
+  - /aggregator: hypergraph
+  - /fusion: mrepath_triple           # FIX: 用 concat 替代 mrepath_triple
+                             # 原因: modalities=[ct] 时 MRePath 退化为无意义的单 token Transformer
+  - _self_
+
+seed: 42
+modalities: [ct,clin,wsi]
+
+# FIX: 降低模型复杂度以对抗过拟合
+# 原配置: hidden_dims=[256, 128], dropout=0.3
+# 531 维特征 + 206 训练样本 + [256, 128] 约 83K 参数 → 严重过拟合
+# 新配置: 531 → 64 → 32 → 1，大幅减少参数量
+# 将 hidden_dims 从 [64, 32] 改为 [128, 64]
+model:
+  hidden_dims: [128, 64]   # 适度降低（原 [256,128] 过度，原 [64,32] 不足）
+  dropout: 0.4            # 适度（不要 0.5 也不要 0.3）
+
+cv:
+  folds: 5
+
+trainer:
+  max_epochs: 200
+  accelerator: cuda
+  devices: [5]
+  log_every_n_steps: 10
+  accumulate_grad_batches: 8
+
+early_stopping:
+  enabled: true
+  monitor: val_cindex       # 监控 C-index（我们最关心的临床指标）
+  mode: max                 # C-index 越大越好
+  patience: 30              # 增加到 50，小验证集波动大需要更多耐心
+  min_delta: 0.005         # 最小改善阈值，避免微抖动触发
+  verbose: true
+
+optimizer:
+  name: adamw
+  lr: 3e-4                 # FIX: 降低学习率（原 1e-3），减少过拟合风险
+  weight_decay: 1e-3        # FIX: 提高 L2 正则化（原 1e-4）
+  scheduler:
+    enabled: true
+    type: cosine_annealing
+    interval: epoch
+    frequency: 1
+    T_max: 100
+    eta_min: 1e-7
+  lr_warmup:
+    enabled: true
+    warmup_steps: 250
+
+metrics: [cindex, ibs, auct]
+detailed_rank_logging: false
+logging:
+  output_dir: outputs
+  save_config: true
+  hash_data: true
+
+# ========== 诊断工具：启用详细的指标和梯度日志 ==========
+metrics_verbose:
+  enabled: false              # FIX: 启用详细诊断日志
+  analyze_train: false
+  analyze_val: false
+  max_pairs_to_log: 5
+
+batch_size: 6
+num_workers: 4
+
+ct_hypergraph:
+  enabled: false           # FIX: 禁用 CT 超图编码器
+                           # 原因: PatientHypergraphEncoder 处理的是 batch 内患者之间的关系
+                           #      在小 batch (4) 下噪声大、意义有限

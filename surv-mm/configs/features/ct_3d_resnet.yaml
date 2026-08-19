@@ -1,0 +1,24 @@
+name: ct_3d_resnet
+input:
+  ct_index_csv: data/interim/ct_index.csv
+output:
+  parquet: data/features/ct/ct_3d_resnet.parquet  # 3D ResNet 直接输出患者级特征
+loader:
+  path_col: folder_path
+  num_slices: 64  # 3D 模型的输入深度
+  image_size: [128, 128]  # 3D 模型使用较小的尺寸以节省显存
+  hu_window: [-1000, 400]
+  in_channels: 1
+  # 切片筛选参数（与 2D 相同）
+  filter_background: true
+  hu_thresh: -800.0
+  min_non_air_ratio: 0.01
+  min_body_ratio: 0.05
+  body_hu_thresh: -600.0
+  keep_continuous_body: true
+model:
+  model_name: r3d_18  # 3D ResNet-18，可选: r3d_18, mc3_18, r2plus1d_18
+  pretrained: true
+  device: cuda:0
+  batch_size: 2  # 3D 模型显存占用大，batch_size 需要较小
+  num_workers: 4

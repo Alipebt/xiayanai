@@ -1,0 +1,10 @@
+name: ct_3dcnn
+input:
+  dicom_dir: data/raw/ct_dicom
+output:
+  parquet: data/features/ct/ct_3dcnn.parquet
+model:
+  backbone: resnet18_3d
+  patch_size: [64, 64, 64]
+  stride: [32, 32, 32]
+  pooling: mean

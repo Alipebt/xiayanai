@@ -1,0 +1,31 @@
+defaults:
+  - /data: cohort_local_3dct
+  - /model: deepsurv
+  - /aggregator: hypergraph
+  - /fusion: mrepath_triple
+  - _self_
+
+ckpt: /home/ipmi2025/hyt/xiayanai/xiayanai_surival/surv-mm/outputs/20260425-051950/fold_05/ckpt/best.ckpt
+
+seed: 42
+weight_logging: true
+modalities: [wsi,ct,clin]
+
+data:
+  require_complete_modalities: false
+
+cv:
+  folds: 5
+
+batch_size: 4
+num_workers: 4
+
+ct_hypergraph:
+  enabled: false
+  modality: ct
+  hidden_dim: 256
+  num_layers: 2
+  dropout: 0.1
+  k_nearest: 12
+  similarity: cosine
+  temperature: 1.0

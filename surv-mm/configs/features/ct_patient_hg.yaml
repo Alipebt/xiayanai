@@ -1,0 +1,36 @@
+name: ct_patient_hg
+input:
+  ct_index_csv: data/interim/ct_index.csv
+output:
+  parquet: data/features/ct/ct_patient_hg_r3d_50.parquet
+
+loader:
+  path_col: ct_path
+  num_slices: 64
+  image_size: [224, 224]
+  hu_window: [-1000, 400]
+  in_channels: 1
+  to_rgb: false
+  cache_size: 4
+  filter_background: true
+  hu_thresh: -800.0
+  min_non_air_ratio: 0.01
+  min_body_ratio: 0.05
+  body_hu_thresh: -600.0
+  keep_continuous_body: true
+
+model:
+  backbone: r3d_50
+  pretrained: true
+  device: cuda:1
+
+radiomics:
+  enabled: true
+  image_col: ct_path
+  mask_col: mask_path
+  params_yaml: null
+  settings:
+    binWidth: 25
+    resampledPixelSpacing: [1, 1, 1]
+    normalize: true
+

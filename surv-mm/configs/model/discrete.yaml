@@ -1,0 +1,6 @@
+model_name: discrete
+hidden_dims: [256, 128]
+dropout: 0.3
+num_bins: 20
+strategy: quantile  # quantile 或 uniform
+

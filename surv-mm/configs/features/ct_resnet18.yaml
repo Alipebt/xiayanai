@@ -1,0 +1,29 @@
+name: ct_resnet18
+input:
+  ct_index_csv: data/interim/ct_index_roi.csv
+output:
+  bag_dir: data/features/ct_bags_resnet18-old
+  bag_meta: data/features/ct_bags_resnet18-old_meta.parquet
+  pooled_parquet: null  # 设置为 null 表示不保存聚合特征，只保存 bag
+loader:
+  path_col: ct_path
+  num_slices: 64
+  image_size: [224, 224]
+  hu_window: [-1000, 400]
+  in_channels: 1
+  to_rgb: false
+  cache_size: 0  # 特征提取时不需要缓存
+  # 切片筛选参数（过滤纯背景/空气切片）
+  filter_background: true  # 是否启用背景切片筛选
+  hu_thresh: -800.0  # 非空气像素 HU 阈值（超过此值认为是非空气）
+  min_non_air_ratio: 0.01  # 非空气像素比例阈值（1%，低于此值认为是纯背景）
+  min_body_ratio: 0.05  # 身体区域比例阈值（5%，低于此值认为是无效切片）
+  body_hu_thresh: -600.0  # 身体区域 HU 阈值（软组织以上）
+  keep_continuous_body: true  # 是否只保留连续身体区域（自动砍掉头尾纯空气）
+model:
+  model_name: resnet18
+  pretrained: true
+  device: cuda:0  # 使用 GPU 加速，可选: cuda:0, cuda:1, cuda, cpu, 或 null (自动检测)
+  batch_size: 64
+  num_workers: 8
+

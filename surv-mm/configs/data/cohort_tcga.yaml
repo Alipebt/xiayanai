@@ -1,0 +1,22 @@
+defaults:
+  - base
+cohort_csv: data/interim/tcga_master.csv
+id_col: patient_id
+strat_col: cohort
+label:
+  time_col: os_time
+  event_col: os_event
+  time_unit: days
+splits:
+  seed: 42
+  method: stratified
+  ratios: {train: 0.7, val: 0.1, test: 0.2}
+features:
+  paths:
+    wsi: data/features/wsi/tcga_wsi_feats.parquet
+    clin: data/features/clin/tcga_clin_feats.parquet
+  impute: zero
+field_mapping:
+  time: os_time
+  event: os_event
+  strat_group: cohort

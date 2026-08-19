@@ -1,0 +1,21 @@
+type: hypergraph
+config:
+  mil_num_layers: 2          # 超图卷积层数
+  mil_dropout: 0.2
+  k_nearest: 8               # kNN 构图（仅在 graph_mode=knn 或 combined 时使用）
+  similarity: cosine         # 相似度计算方式（仅在 graph_mode=knn 或 combined 时使用）
+  pooling: attention         # 可选: max/mean/lse/attention（attention 用于 TV loss）
+  
+  # 图构建模式：可以为字符串（所有模态统一）或字典（按模态配置）
+  # 选项: knn/sequential/combined
+  # - knn: 基于相似度的 k 近邻图（适用于 WSI）
+  # - sequential: 基于 Z 轴连续性的序列图（适用于 CT）
+  # - combined: 同时使用 knn 和 sequential
+  graph_mode:
+    wsi: knn        # WSI 同时使用特征 KNN 与坐标近邻
+    ct: sequential           # CT 使用 sequential 模式（利用 Z 轴连续性）
+  # 或者使用统一模式：
+  # graph_mode: knn          # 所有模态都使用 knn
+  
+  sequential_window: 2       # sequential 模式的滑动窗口大小（节点 i 连接到 [i-k, i+k]）
+

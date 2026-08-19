@@ -1,0 +1,8 @@
+type: late_concat
+
+# late_concat 是简单拼接融合，直接将各模态特征拼接
+# 它本身不需要 hidden_dim 或 fusion_dim，但如果使用 bag 模态（需要 aggregator），
+# 则需要提供其中一个作为 aggregator 的 default_hidden_dim
+hidden_dim: 256  # 当使用 bag 模态时，作为 aggregator 的 default_hidden_dim
+                  # 如果只使用 tabular 特征，这个参数不会被使用，但仍需提供（代码要求）
+

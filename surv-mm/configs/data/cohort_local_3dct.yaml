@@ -1,0 +1,59 @@
+defaults:
+  - base
+cohort_csv: data/interim/master.csv
+id_col: patient_id
+strat_col: event
+label:
+  time_col: time
+  event_col: event
+  time_unit: months
+splits:
+  seed: 42
+  method: stratified
+  ratios: {train: 0.7, val: 0.15, test: 0.15}
+# 模态完整性要求：true=只用所有模态都有的病人；false=允许模态缺失（用mask处理）default=false
+require_complete_modalities: true
+features:
+  paths:
+    ct: data/features/ct/ct_patient_hg_med.parquet
+    wsi: data/features/wsi/wsi_feats.parquet
+    clin: data/features/clin/clin_feats.parquet
+    # clin: data/features/clin/clin_feats_selected.parquet
+  impute: median   # 填充策略: none/zero/mean/median/constant
+
+# 最好的数据集训练结果
+  # bags:
+    # wsi:
+    #   meta: data/features/wsi_bag_conch_meta.parquet
+    #   dir: data/features/wsi_bag_conch/
+
+  bags:
+    # 原始
+    # wsi:
+    #   dir: data/features/wsi_bags_conch_titan
+    #   meta: data/features/wsi_bags_conch_titan_meta.parquet
+    # 小显存最佳  
+    # wsi:
+    #   meta: data/features/wsi_bags_conch_lv2_roi_meta.parquet
+    #   dir: data/features/wsi_bags_conch_lv2_roi/
+    # 大显存最佳  
+    # wsi:
+    #   meta: data/features/wsi_bags_ctranspath_meta.parquet
+    #   dir: data/features/wsi_bags_ctranspath
+    # 更新配对后测试
+    # wsi:
+    #   meta: data/features/wsi_bags_lv2_conch_new/wsi_bags_conch_v1_meta.parquet
+    #   dir: surv-mm/data/features/wsi_level1_conch
+    # 3DCT
+    # ct:
+    #   dir: data/features/ct_bags_resnet18
+    #   meta: data/features/ct_bags_resnet18_meta_home.parquet
+    # clin:
+    #   meta: data/features/clin_bag_clin_medgte_meta.parquet
+    #   dir: data/features/clin_bags/
+    wsi:
+      meta: data/features/wsi_level1_conch/wsi_level1_conch_meta.parquet
+      dir: data/features/wsi_level1_conch/
+    # ct:
+    #   dir: data/features/ct_bags_resnet18-old
+    #   meta: data/features/ct_bags_resnet18-old_meta.parquet

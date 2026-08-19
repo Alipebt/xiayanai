@@ -1,0 +1,73 @@
+defaults:
+  - /data: cohort_local_3dct
+  - /model: discrete
+  - /aggregator: hypergraph
+  - /fusion: mrepath_triple
+  - _self_
+
+seed: 42
+modalities: [wsi,ct,clin]
+
+data:
+  require_complete_modalities: false
+
+cv:
+  folds: 5
+
+trainer:
+  max_epochs: 200
+  accelerator: cuda
+  devices: [0]
+  log_every_n_steps: 10
+  accumulate_grad_batches: 8
+
+early_stopping:
+  enabled: true              # 是否启用早停
+  monitor: val_cindex         # 监控的指标（默认val_cindex）
+  mode: max                   # max表示指标越大越好，min表示越小越好（会自动根据monitor推断）
+  patience: 20                # 容忍多少个epoch没有改善后停止训练
+  min_delta: 0.0              # 最小改善阈值（可选）
+  verbose: true               # 是否打印早停信息
+
+optimizer:
+  name: adamw
+  lr: 1e-3
+  weight_decay: 1e-4  # L2 正则化系数
+  scheduler:
+    enabled: true
+    type: cosine_annealing  # 可选: reduce_on_plateau, cosine_annealing, cosine
+    # monitor: val_cindex
+    # mode: max
+    # factor: 0.65
+    # patience: 15
+    # min_lr: 1e-8
+    # verbose: true
+    # 余弦退火调度器配置（当 type=cosine_annealing 时使用）:
+    interval: epoch          # step 或 epoch
+    frequency: 1           # 调度频率
+    T_max: 100           # 一个 cycle 的 step 数（建议设置为总训练步数）
+    eta_min: 1e-7          # 最小学习率
+  lr_warmup:
+    enabled: true           # 是否启用 warmup
+    warmup_steps: 250       # warmup 步数（仅在 enabled=true 时生效）
+
+metrics: [cindex, ibs, auct]
+detailed_rank_logging: false
+logging:
+  output_dir: outputs
+  save_config: true
+  hash_data: true
+
+batch_size: 4
+num_workers: 4
+
+ct_hypergraph:
+  enabled: true
+  modality: ct
+  hidden_dim: 256
+  num_layers: 2
+  dropout: 0.1
+  k_nearest: 12
+  similarity: cosine
+  temperature: 1.0
+

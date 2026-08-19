@@ -1,0 +1,9 @@
+name: ct_radiomics
+input:
+  raw_dir: data/raw/ct
+  masks_dir: data/raw/ct_masks
+output:
+  parquet: data/features/ct/ct_radiomics.parquet
+params:
+  bin_width: 25
+  feature_set: pyradiomics_default
